@@ -24,3 +24,22 @@ export const OTP = Joi.string()
   .length(6)
   .pattern(/^\d+$/, "numbers");
 export const OTPREQ = OTP.required();
+
+//Books (multipart form fields arrive as strings; Joi converts numbers/booleans)
+export const TITLE = Joi.string().trim().min(1).max(200);
+export const TITLEREQ = TITLE.required();
+export const AUTHOR = Joi.string().trim().min(1).max(100);
+export const AUTHORREQ = AUTHOR.required();
+export const ISBN = Joi.string()
+  .trim()
+  .pattern(/^[0-9-]{10,17}$/, "ISBN (10-17 digits or dashes)");
+export const ISBNREQ = ISBN.required();
+export const PUBLISHED_YEAR = Joi.number()
+  .integer()
+  .min(1000)
+  .max(new Date().getFullYear())
+  .allow("");
+export const GENRE = Joi.string().trim().max(50).allow("");
+export const DESCRIPTION = Joi.string().max(5000).allow("");
+export const BOOK_STATUS = Joi.string().valid("active", "inactive");
+export const IS_AVAILABLE = Joi.boolean();

@@ -7,6 +7,18 @@ import {
 } from "../../utils/jwt.js";
 import { responseClient } from "../responseClient.js";
 
+//use after userAuthMiddleware, which sets req.userInfo
+export const adminAuthMiddleware = (req, res, next) => {
+  if (req.userInfo?.role === "admin") return next();
+
+  return responseClient({
+    req,
+    res,
+    message: "Admin access only",
+    statusCode: 403,
+  });
+};
+
 export const userAuthMiddleware = async (req, res, next) => {
   //get accessJWT
   const { authorization } = req.headers;

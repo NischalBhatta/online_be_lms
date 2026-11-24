@@ -26,14 +26,20 @@ app.use(cors());
 app.use(morgan("dev"));
 app.use(express.json());
 
+//Uploaded files (e.g. /uploads/books/<file>)
+import { PUBLIC_DIR } from "./src/middleware/uploadMiddleware.js";
+app.use(express.static(PUBLIC_DIR));
+
 //API Endpoints
 import authRoute from "./src/routes/authRoute.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { responseClient } from "./src/middleware/responseClient.js";
 import userRoute from "./src/routes/userRoute.js";
+import bookRoute from "./src/routes/bookRoute.js";
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/users", userRoute);
+app.use("/api/v1/books", bookRoute);
 
 //Server status
 app.get("/", (req, res, next) => {

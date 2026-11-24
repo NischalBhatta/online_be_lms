@@ -58,3 +58,56 @@ Authorization: bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6IjFANy5jb
 ### renew JWT
 GET {{rootUrl}}/api/v1/auth/renew-jwt
 Authorization: bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6IjFANy5jb20iLCJpYXQiOjE3OTQ0NTUxNjYsImV4cCI6MTc5NzA0NzE2Nn0.PIarMZW_9D6xr8KkluViKSh0V9S3WrvbaX9fMHkDubk
+## Books API (admin endpoints need an admin accessJWT)
+
+### Public: list active books
+GET {{rootUrl}}/api/v1/books
+
+### Public: get one book
+GET {{rootUrl}}/api/v1/books/<bookId>
+
+### Admin: list all books
+GET {{rootUrl}}/api/v1/books/admin
+Authorization: bearer <admin accessJWT>
+
+### Admin: add a book with a cover image (put a cover.jpg next to this file)
+POST {{rootUrl}}/api/v1/books
+Authorization: bearer <admin accessJWT>
+Content-Type: multipart/form-data; boundary=BookBoundary
+
+--BookBoundary
+Content-Disposition: form-data; name="title"
+
+Clean Code
+--BookBoundary
+Content-Disposition: form-data; name="author"
+
+Robert C. Martin
+--BookBoundary
+Content-Disposition: form-data; name="isbn"
+
+978-0132350884
+--BookBoundary
+Content-Disposition: form-data; name="publishedYear"
+
+2008
+--BookBoundary
+Content-Disposition: form-data; name="image"; filename="cover.jpg"
+Content-Type: image/jpeg
+
+< ./cover.jpg
+--BookBoundary--
+
+### Admin: update a book (JSON works when not changing the image)
+PUT {{rootUrl}}/api/v1/books/<bookId>
+Authorization: bearer <admin accessJWT>
+Content-Type: application/json
+
+{
+   "status": "inactive",
+   "isAvailable": false
+}
+
+### Admin: delete a book
+DELETE {{rootUrl}}/api/v1/books/<bookId>
+Authorization: bearer <admin accessJWT>

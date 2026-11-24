@@ -1,5 +1,6 @@
 import Joi from "joi";
 import { responseClient } from "../responseClient.js";
+import { deleteImageFile, getBookImageUrl } from "../uploadMiddleware.js";
 
 export const validateData = ({ req, res, next, obj }) => {
   //create schema or rules
@@ -10,6 +11,9 @@ export const validateData = ({ req, res, next, obj }) => {
   console.log(value);
 
   if (error) {
+    //don't keep an uploaded image for a rejected request
+    req.file && deleteImageFile(getBookImageUrl(req.file));
+
     return responseClient({
       req,
       res,
