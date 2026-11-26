@@ -51,11 +51,11 @@ export const getBookImageUrl = (file) =>
   file ? BOOK_IMAGE_URL_PREFIX + file.filename : "";
 
 //delete a previously uploaded book image; missing files are ignored
-export const deleteImageFile = async (imageUrl) => {
-  if (!imageUrl?.startsWith(BOOK_IMAGE_URL_PREFIX)) return;
+export const deleteImageFile = async (imgUrl) => {
+  if (!imgUrl?.startsWith(BOOK_IMAGE_URL_PREFIX)) return;
 
   //basename only, so a stored path can never point outside the upload folder
-  const filePath = path.join(BOOK_IMAGE_DIR, path.basename(imageUrl));
+  const filePath = path.join(BOOK_IMAGE_DIR, path.basename(imgUrl));
   try {
     await fs.promises.unlink(filePath);
   } catch (error) {

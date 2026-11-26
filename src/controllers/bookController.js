@@ -20,14 +20,20 @@ const isDuplicateKeyError = (error) =>
 const bookNotFound = (req, res) =>
   responseClient({ req, res, message: "Book not found", statusCode: 404 });
 
+//{ name, adminId } for addedBy / lastUpdated, from the logged-in admin (set by userAuthMiddleware)
+const getAdminRef = (user) => ({
+  name: `${user.fName} ${user.lName}`.trim(),
+  adminId: user._id,
+});
+
 //Admin: add a new book (optional cover image in req.file)
 export const insertNewBook = async (req, res, next) => {
-  const imageUrl = getBookImageUrl(req.file);
+  const imgUrl = getBookImageUrl(req.file);
   try {
     const book = await createNewBook({
       ...req.body,
-      imageUrl,
-      addedBy: req.userInfo._id,
+      imgUrl,
+      addedBy: getAdminRef(req.userInfo),
     });
 
     if (book?._id) {
@@ -41,7 +47,7 @@ export const insertNewBook = async (req, res, next) => {
 
     throw new Error("Unable to add the book, please try again later");
   } catch (error) {
-    deleteImageFile(imageUrl);
+    deleteImageFile(imgUrl);
     if (isDuplicateKeyError(error)) {
       error.message = DUPLICATE_ISBN_MESSAGE;
       error.statusCode = 400;
@@ -98,13 +104,13 @@ export const updateBook = async (req, res, next) => {
       return bookNotFound(req, res);
     }
 
-    const update = { ...req.body };
-    if (newImageUrl) update.imageUrl = newImageUrl;
+    const update = { ...req.body, lastUpdated: getAdminRef(req.userInfo) };
+    if (newImageUrl) update.imgUrl = newImageUrl;
 
     const book = await updateBookById(_id, update);
 
     //remove the old cover only once the new one is saved
-    newImageUrl && deleteImageFile(existingBook.imageUrl);
+    newImageUrl && deleteImageFile(existingBook.imgUrl);
 
     return responseClient({
       req,
@@ -131,7 +137,7 @@ export const deleteBook = async (req, res, next) => {
     const book = await deleteBookById(_id);
     if (!book?._id) return bookNotFound(req, res);
 
-    deleteImageFile(book.imageUrl);
+    deleteImageFile(book.imgUrl);
     return responseClient({ req, res, message: "The book has been deleted" });
   } catch (error) {
     next(error);

@@ -2,23 +2,25 @@ import { validateData } from "./joiValidation.js";
 import {
   AUTHOR,
   AUTHORREQ,
+  AVAILABLE,
   BOOK_STATUS,
   DESCRIPTION,
   GENRE,
-  IS_AVAILABLE,
   ISBN,
   ISBNREQ,
-  PUBLISHED_YEAR,
   TITLE,
   TITLEREQ,
+  YEAR,
 } from "./joiConst.js";
+
+//addedBy, lastUpdated and averageRating are set by the server, never accepted from the client
 
 export const newBookDataValidation = (req, res, next) => {
   const obj = {
     title: TITLEREQ,
     author: AUTHORREQ,
     isbn: ISBNREQ,
-    publishedYear: PUBLISHED_YEAR,
+    year: YEAR,
     genre: GENRE,
     description: DESCRIPTION,
   };
@@ -32,11 +34,11 @@ export const updateBookDataValidation = (req, res, next) => {
     title: TITLE,
     author: AUTHOR,
     isbn: ISBN,
-    publishedYear: PUBLISHED_YEAR,
+    year: YEAR,
     genre: GENRE,
     description: DESCRIPTION,
     status: BOOK_STATUS,
-    isAvailable: IS_AVAILABLE,
+    available: AVAILABLE,
   };
 
   validateData({ req, res, next, obj });

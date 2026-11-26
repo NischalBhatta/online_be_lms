@@ -34,7 +34,7 @@ export const ISBN = Joi.string()
   .trim()
   .pattern(/^[0-9-]{10,17}$/, "ISBN (10-17 digits or dashes)");
 export const ISBNREQ = ISBN.required();
-export const PUBLISHED_YEAR = Joi.number()
+export const YEAR = Joi.number()
   .integer()
   .min(1000)
   .max(new Date().getFullYear())
@@ -42,4 +42,4 @@ export const PUBLISHED_YEAR = Joi.number()
 export const GENRE = Joi.string().trim().max(50).allow("");
 export const DESCRIPTION = Joi.string().max(5000).allow("");
 export const BOOK_STATUS = Joi.string().valid("active", "inactive");
-export const IS_AVAILABLE = Joi.boolean();
+export const AVAILABLE = Joi.boolean();

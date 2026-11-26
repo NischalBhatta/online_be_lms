@@ -88,7 +88,7 @@ Content-Disposition: form-data; name="isbn"
 
 978-0132350884
 --BookBoundary
-Content-Disposition: form-data; name="publishedYear"
+Content-Disposition: form-data; name="year"
 
 2008
 --BookBoundary
@@ -105,7 +105,7 @@ Content-Type: application/json
 
 {
    "status": "inactive",
-   "isAvailable": false
+   "available": false
 }
 
 ### Admin: delete a book
