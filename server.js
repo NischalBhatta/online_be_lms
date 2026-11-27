@@ -36,10 +36,12 @@ import { errorHandler } from "./src/middleware/errorHandler.js";
 import { responseClient } from "./src/middleware/responseClient.js";
 import userRoute from "./src/routes/userRoute.js";
 import bookRoute from "./src/routes/bookRoute.js";
+import borrowRoute from "./src/routes/borrowRoute.js";
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/users", userRoute);
 app.use("/api/v1/books", bookRoute);
+app.use("/api/v1/borrow", borrowRoute);
 
 //Server status
 app.get("/", (req, res, next) => {
