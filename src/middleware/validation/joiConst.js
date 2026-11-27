@@ -43,3 +43,10 @@ export const GENRE = Joi.string().trim().max(50).allow("");
 export const DESCRIPTION = Joi.string().max(5000).allow("");
 export const BOOK_STATUS = Joi.string().valid("active", "inactive");
 export const AVAILABLE = Joi.boolean();
+
+//MongoDB ObjectId: 24 hex characters
+export const OBJECTID = Joi.string().hex().length(24).messages({
+  "string.hex": "{{#label}} must be a valid id",
+  "string.length": "{{#label}} must be a valid id",
+});
+export const OBJECTIDREQ = OBJECTID.required();
