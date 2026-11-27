@@ -11,6 +11,7 @@ import {
   getBookById,
   updateBookById,
 } from "../models/book/BookModel.js";
+import { hasActiveBorrowForBook } from "../models/borrow/BorrowHistoryModel.js";
 
 const DUPLICATE_ISBN_MESSAGE = "A book with this ISBN already exists";
 
@@ -107,17 +108,22 @@ export const updateBook = async (req, res, next) => {
     const update = { ...req.body, lastUpdated: getAdminRef(req.userInfo) };
     if (newImageUrl) update.imgUrl = newImageUrl;
 
+    //while a member has the book, only borrow/return may change availability.
+    //The field is dropped (not rejected) because the edit form always sends it.
+    let message = "The book has been updated";
+    if ("available" in update && (await hasActiveBorrowForBook(_id))) {
+      if (String(update.available) === "true") {
+        message += ". Availability was not changed because the book is on loan";
+      }
+      delete update.available;
+    }
+
     const book = await updateBookById(_id, update);
 
     //remove the old cover only once the new one is saved
     newImageUrl && deleteImageFile(existingBook.imgUrl);
 
-    return responseClient({
-      req,
-      res,
-      message: "The book has been updated",
-      payload: book,
-    });
+    return responseClient({ req, res, message, payload: book });
   } catch (error) {
     deleteImageFile(newImageUrl);
     if (isDuplicateKeyError(error)) {
@@ -133,6 +139,17 @@ export const deleteBook = async (req, res, next) => {
   try {
     const { _id } = req.params;
     if (!mongoose.isValidObjectId(_id)) return bookNotFound(req, res);
+
+    //deleting a book on loan would leave the borrower's record pointing at nothing
+    if (await hasActiveBorrowForBook(_id)) {
+      return responseClient({
+        req,
+        res,
+        message:
+          "This book is currently borrowed and can't be deleted until it is returned",
+        statusCode: 400,
+      });
+    }
 
     const book = await deleteBookById(_id);
     if (!book?._id) return bookNotFound(req, res);
