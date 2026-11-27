@@ -111,3 +111,27 @@ Content-Type: application/json
 ### Admin: delete a book
 DELETE {{rootUrl}}/api/v1/books/<bookId>
 Authorization: bearer <admin accessJWT>
+
+
+## Borrow API (every route needs a logged-in user's accessJWT)
+
+### Borrow a book (14-day loan, max 3 at a time). userId comes from the token, not the body
+POST {{rootUrl}}/api/v1/borrow
+Authorization: bearer <accessJWT>
+Content-Type: application/json
+
+{
+   "bookId": "<bookId>"
+}
+
+### My borrow history (newest first)
+GET {{rootUrl}}/api/v1/borrow
+Authorization: bearer <accessJWT>
+
+### Return one of my borrows (use the borrow's _id, not the book's)
+PATCH {{rootUrl}}/api/v1/borrow/<borrowId>/return
+Authorization: bearer <accessJWT>
+
+### Admin: every borrow, with the borrower's name and email
+GET {{rootUrl}}/api/v1/borrow/admin
+Authorization: bearer <admin accessJWT>
