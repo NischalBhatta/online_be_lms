@@ -31,6 +31,15 @@ export const markBookBorrowed = (_id, dueDate) => {
   );
 };
 
+//store the recalculated rating on the book (see reviewController refreshBookRating)
+export const updateBookRating = (_id, { averageRating, reviewCount }) => {
+  return BookSchema.findByIdAndUpdate(
+    _id,
+    { averageRating, reviewCount },
+    { returnDocument: "after" },
+  );
+};
+
 //book is back on the shelf (also used to undo markBookBorrowed if saving the borrow fails)
 export const markBookReturned = (_id) => {
   return BookSchema.findByIdAndUpdate(

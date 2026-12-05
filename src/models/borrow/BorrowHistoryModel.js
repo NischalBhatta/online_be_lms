@@ -24,6 +24,26 @@ export const returnBorrow = (filter) => {
   );
 };
 
+//"rate after return": matches only a borrow that is the user's own, returned,
+//and not reviewed yet (null = not allowed to review it)
+export const getReviewableBorrow = ({ _id, userId }) => {
+  return BorrowHistorySchema.findOne({
+    _id,
+    userId,
+    isReturned: true,
+    reviewId: null,
+  });
+};
+
+//link a review to its borrow (null unlinks it, e.g. when an admin deletes the review)
+export const setBorrowReviewId = (borrowId, reviewId) => {
+  return BorrowHistorySchema.findByIdAndUpdate(
+    borrowId,
+    { reviewId },
+    { returnDocument: "after" },
+  );
+};
+
 //is this book on loan right now? (blocks deleting/freeing it from the admin side)
 export const hasActiveBorrowForBook = (bookId) => {
   return BorrowHistorySchema.exists({ bookId, isReturned: false });

@@ -51,8 +51,14 @@ const BookSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    //average of all approved review ratings (reviews come in a later sprint)
+    //average of all approved review ratings, recalculated whenever a review is
+    //approved, hidden or deleted (stored so the catalog never has to compute it)
     averageRating: {
+      type: Number,
+      default: 0,
+    },
+    //how many approved reviews that average is based on
+    reviewCount: {
       type: Number,
       default: 0,
     },
