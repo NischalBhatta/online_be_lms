@@ -50,3 +50,16 @@ export const OBJECTID = Joi.string().hex().length(24).messages({
   "string.length": "{{#label}} must be a valid id",
 });
 export const OBJECTIDREQ = OBJECTID.required();
+
+//Reviews
+export const RATING = Joi.number().integer().min(1).max(5).messages({
+  "number.base": "{{#label}} must be a whole number from 1 to 5",
+  "number.integer": "{{#label}} must be a whole number from 1 to 5",
+  "number.min": "{{#label}} must be a whole number from 1 to 5",
+  "number.max": "{{#label}} must be a whole number from 1 to 5",
+});
+export const RATINGREQ = RATING.required();
+export const REVIEW_TITLE = Joi.string().trim().min(1).max(100);
+export const REVIEW_TITLEREQ = REVIEW_TITLE.required();
+export const REVIEW_TEXT = Joi.string().trim().max(1000).allow("");
+export const IS_APPROVEDREQ = Joi.boolean().required();
