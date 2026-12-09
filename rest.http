@@ -135,3 +135,39 @@ Authorization: bearer <accessJWT>
 ### Admin: every borrow, with the borrower's name and email
 GET {{rootUrl}}/api/v1/borrow/admin
 Authorization: bearer <admin accessJWT>
+
+
+## Reviews API (one review per returned borrow; hidden until an admin approves it)
+
+### Review a book you borrowed and returned (borrowId = the borrow's _id from GET /borrow)
+### rating: whole number 1-5. userId, userName and bookId are set by the server
+POST {{rootUrl}}/api/v1/reviews
+Authorization: bearer <accessJWT>
+Content-Type: application/json
+
+{
+   "borrowId": "<borrowId>",
+   "title": "A great read",
+   "review": "Loved the characters.",
+   "rating": 5
+}
+
+### Public: approved reviews of one book (newest first)
+GET {{rootUrl}}/api/v1/reviews/book/<bookId>
+
+### Admin: every review (pending and approved), with the book's title
+GET {{rootUrl}}/api/v1/reviews/admin
+Authorization: bearer <admin accessJWT>
+
+### Admin: approve a review (false hides it). Recalculates the book's averageRating
+PATCH {{rootUrl}}/api/v1/reviews/<reviewId>
+Authorization: bearer <admin accessJWT>
+Content-Type: application/json
+
+{
+   "isApproved": true
+}
+
+### Admin: delete a review (the user may then review that borrow again)
+DELETE {{rootUrl}}/api/v1/reviews/<reviewId>
+Authorization: bearer <admin accessJWT>
