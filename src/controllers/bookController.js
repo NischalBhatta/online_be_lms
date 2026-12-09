@@ -12,6 +12,7 @@ import {
   updateBookById,
 } from "../models/book/BookModel.js";
 import { hasActiveBorrowForBook } from "../models/borrow/BorrowHistoryModel.js";
+import { deleteReviewsByBook } from "../models/review/ReviewModel.js";
 
 const DUPLICATE_ISBN_MESSAGE = "A book with this ISBN already exists";
 
@@ -155,6 +156,10 @@ export const deleteBook = async (req, res, next) => {
     if (!book?._id) return bookNotFound(req, res);
 
     deleteImageFile(book.imgUrl);
+    //reviews only make sense on their book's page; borrow history is kept
+    //(it reads from its own snapshots) and keeps its reviewId so no "Rate" link appears
+    await deleteReviewsByBook(_id);
+
     return responseClient({ req, res, message: "The book has been deleted" });
   } catch (error) {
     next(error);
